@@ -235,6 +235,64 @@ describe('zip import', () => {
     expect((report.json() as { report: { edges: unknown[] } }).report.edges.length).toBe(1);
   });
 
+  it('applies an analysis profile to a zip import', async () => {
+    const { createZipFixture } = await import('./zip-fixture.js');
+    const buffer = await createZipFixture({
+      'src/a.js': 'exports.a = 1;\n',
+      'src/dup1.js': Array.from({ length: 8 }, (_, i) => `const value${i} = compute(${i});`).join('\n'),
+      'src/dup2.js': Array.from({ length: 8 }, (_, i) => `const value${i} = compute(${i});`).join('\n'),
+    });
+    const boundary = '----repopilotprofilezip';
+    const payload = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="profile.zip"\r\nContent-Type: application/zip\r\n\r\n`),
+      buffer,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/import/zip?profile=fast&name=profile-test',
+      headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
+      payload,
+    });
+    expect(res.statusCode).toBe(201);
+    const body = res.json() as { projectId: string; analysisId: string };
+    await waitForAnalysis(body.analysisId);
+
+    const project = (await app.inject({ method: 'GET', url: `/api/projects/${body.projectId}` })).json() as {
+      project: { name: string; settings: { profile: string } };
+    };
+    expect(project.project.name).toBe('profile-test');
+    expect(project.project.settings.profile).toBe('fast');
+
+    const detail = (await app.inject({ method: 'GET', url: `/api/analyses/${body.analysisId}` })).json() as {
+      analysis: { profile: string };
+      report: { findings: Array<{ rule: string }>; quality: { rulesRun: number } };
+    };
+    expect(detail.analysis.profile).toBe('fast');
+    // The fast profile disables duplicate detection and documentation rules.
+    expect(detail.report.findings.some((finding) => finding.rule === 'duplicate-code')).toBe(false);
+    expect(detail.report.quality.rulesRun).toBeLessThan(18);
+  });
+
+  it('rejects an unknown analysis profile on zip import', async () => {
+    const boundary = '----repopilotbadprofile';
+    const { createZipFixture } = await import('./zip-fixture.js');
+    const buffer = await createZipFixture({ 'index.js': 'exports.x = 1;\n' });
+    const payload = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="p.zip"\r\nContent-Type: application/zip\r\n\r\n`),
+      buffer,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/import/zip?profile=does-not-exist',
+      headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
+      payload,
+    });
+    expect(res.statusCode).toBe(400);
+    expect((res.json() as { error: string }).error).toBe('unknown_profile');
+  });
+
   it('rejects an archive containing path traversal', async () => {
     const { createZipFixture } = await import('./zip-fixture.js');
     const buffer = await createZipFixture({ '../../evil.js': 'console.log("nope");\n' });

@@ -152,7 +152,7 @@ analyzer/          @repopilot/analyzer — parsing, graph, rules, docs (pure, no
 server/            Fastify API, SQLite store, job queue, GitHub OAuth, zip security
   src/routes/      projects, analysis, meta
   src/security/    zip.ts (traversal/size guards), paths.ts (allow-list)
-  test/            21 integration tests against a real in-memory HTTP server
+  test/            23 integration tests against a real in-memory HTTP server
 client/            React + TypeScript + Vite + Tailwind UI
   src/views/       13 screens
   src/components/  AppShell, primitives, React Flow wrappers, Mermaid, Markdown
@@ -169,7 +169,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the data flow, report sch
 ## Testing
 
 ```bash
-npm test                 # analyzer + server + client
+npm test                 # analyzer + server + client (147 tests)
 npm run test:analyzer    # unit tests for parsers, resolver, graph, rules
 npm run test:server      # integration tests: import -> analyze -> every endpoint
 npm run test:client      # render + interaction tests for each screen

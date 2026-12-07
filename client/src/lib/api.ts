@@ -77,8 +77,12 @@ export const api = {
     uploadZip: async (file: File, opts: { name?: string; settings?: Partial<Project['settings']> } = {}) => {
       const form = new FormData();
       form.append('file', file);
-      if (opts.name) form.append('name', opts.name);
-      return request<{ projectId: string; analysisId: string; files: number; warnings: string[]; status: string }>('/api/import/zip', {
+      const query = new URLSearchParams();
+      if (opts.name) query.set('name', opts.name);
+      if (opts.settings?.profile) query.set('profile', opts.settings.profile);
+      if (opts.settings?.ignore?.length) query.set('ignore', opts.settings.ignore.join(','));
+      const suffix = query.toString() ? `?${query.toString()}` : '';
+      return request<{ projectId: string; analysisId: string; files: number; warnings: string[]; status: string }>(`/api/import/zip${suffix}`, {
         method: 'POST',
         body: form,
       });

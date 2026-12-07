@@ -131,6 +131,7 @@ export async function buildServer(options: BuildServerOptions = {}) {
       return { error: 'archive_too_large', message: 'Archive exceeds the upload limit' };
     }
     const buffer = Buffer.concat(chunks);
+    const query = request.query as Record<string, string | undefined>;
     const { randomUUID } = await import('node:crypto');
     const { readZipEntries, ZipSecurityError } = await import('./security/zip.js');
     const { DEFAULT_SETTINGS } = await import('./db.js');
@@ -142,18 +143,28 @@ export async function buildServer(options: BuildServerOptions = {}) {
         return { error: 'no_files', message: 'No readable files were found in the archive' };
       }
       const id = randomUUID();
-      const name = (file.filename ?? 'archive.zip').replace(/\.zip$/i, '').replace(/[^\w.-]+/g, '-') || 'Imported archive';
+      const requested = query.name?.trim();
+      const name = requested || (file.filename ?? 'archive.zip').replace(/\.zip$/i, '').replace(/[^\w.-]+/g, '-') || 'Imported archive';
+      const settings = {
+        ...DEFAULT_SETTINGS,
+        ...(query.profile ? { profile: query.profile } : {}),
+        ...(query.ignore ? { ignore: query.ignore.split(',').map((s) => s.trim()).filter(Boolean) } : {}),
+      };
+      if (!store.listProfiles().some((p) => p.id === settings.profile)) {
+        reply.code(400);
+        return { error: 'unknown_profile', message: `Unknown analysis profile: ${settings.profile}` };
+      }
       store.createProject({
         id,
         name,
         sourceType: 'zip',
         sourceRef: file.filename ?? 'archive.zip',
-        settings: { ...DEFAULT_SETTINGS, ...(request.query as Record<string, string>) },
+        settings,
       });
       store.saveSnapshot(id, result.files);
       const analysisId = randomUUID();
-      store.createAnalysis({ id: analysisId, projectId: id, status: 'queued', profile: 'default', incremental: false });
-      runner.enqueue({ analysisId, projectId: id, profileId: 'default', incremental: false });
+      store.createAnalysis({ id: analysisId, projectId: id, status: 'queued', profile: settings.profile, incremental: false });
+      runner.enqueue({ analysisId, projectId: id, profileId: settings.profile, incremental: false });
       reply.code(201);
       return { projectId: id, analysisId, files: fileCount, warnings: result.warnings.slice(0, 20), status: 'queued' };
     } catch (err) {
