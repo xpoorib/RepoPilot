@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.repopilot/
+*.log
+.DS_Store
+coverage/
+screenshots/*.tmp
+*.tsbuildinfo
+.env
+.env.*

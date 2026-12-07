@@ -1,0 +1,23 @@
+{
+  "name": "repopilot",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RepoPilot \u2014 Advanced Codebase Intelligence Platform",
+  "type": "module",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix analyzer run build && npm --prefix server run build && npm --prefix client run build",
+    "test": "npm --prefix analyzer run test && npm --prefix server run test && npm --prefix client run test",
+    "test:analyzer": "npm --prefix analyzer run test",
+    "test:server": "npm --prefix server run test",
+    "test:client": "npm --prefix client run test",
+    "start": "npm --prefix server start",
+    "screenshots": "node scripts/screenshots.mjs",
+    "smoke": "node tests/e2e/smoke.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

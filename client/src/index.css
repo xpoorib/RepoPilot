@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --grid: rgba(148, 163, 184, 0.055);
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-950 text-ink-100 font-sans;
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, rgba(0, 194, 168, 0.07), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(56, 189, 248, 0.05), transparent 55%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(31, 223, 196, 0.28);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #22304a;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334764;
+  background-clip: padding-box;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-ink-700/70 bg-ink-900/70 shadow-panel backdrop-blur-sm;
+  }
+  .panel-flat {
+    @apply rounded-lg border border-ink-700/60 bg-ink-850/60;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink-700 bg-ink-800/80 px-3 py-1.5 text-sm font-medium text-ink-100 transition-colors hover:border-ink-600 hover:bg-ink-750 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-accent-500/40 bg-accent-500/15 text-accent-200 hover:border-accent-400/60 hover:bg-accent-500/25;
+  }
+  .btn-danger {
+    @apply border-rose-500/30 bg-rose-500/10 text-rose-300 hover:border-rose-400/50 hover:bg-rose-500/20;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-ink-300 hover:bg-ink-800/70 hover:text-ink-100;
+  }
+  .input {
+    @apply w-full rounded-lg border border-ink-700 bg-ink-950/70 px-3 py-2 text-sm text-ink-100 placeholder-ink-500 outline-none transition focus:border-accent-500/60 focus:ring-2 focus:ring-accent-500/20;
+  }
+  .label {
+    @apply mb-1.5 block text-2xs font-semibold uppercase tracking-widest text-ink-400;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-700 bg-ink-800/70 px-2.5 py-0.5 text-2xs font-medium text-ink-200;
+  }
+  .kbd {
+    @apply inline-flex min-w-[1.35rem] items-center justify-center rounded border border-ink-600 bg-ink-800 px-1 py-0.5 font-mono text-[0.65rem] text-ink-300;
+  }
+  .nav-link {
+    @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink-300 transition-colors hover:bg-ink-800/60 hover:text-ink-100;
+  }
+  .nav-link-active {
+    @apply bg-accent-500/10 text-accent-200 hover:bg-accent-500/15 hover:text-accent-100;
+  }
+  .stat-label {
+    @apply text-2xs font-semibold uppercase tracking-widest text-ink-400;
+  }
+  .stat-value {
+    @apply font-mono text-2xl font-semibold text-ink-50;
+  }
+  .table-base {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .table-base th {
+    @apply border-b border-ink-700/70 px-3 py-2 text-2xs font-semibold uppercase tracking-widest text-ink-400;
+  }
+  .table-base td {
+    @apply border-b border-ink-800/60 px-3 py-2 text-ink-200;
+  }
+  .table-base tr:hover td {
+    @apply bg-ink-800/30;
+  }
+  .mermaid-host svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .scroll-fade {
+    mask-image: linear-gradient(to bottom, transparent, black 12px, black calc(100% - 12px), transparent);
+  }
+}
+
+/* Utility for code text */
+.code-block {
+  @apply overflow-auto rounded-lg border border-ink-700/60 bg-ink-950/80 p-4 font-mono text-xs leading-relaxed text-ink-200;
+  tab-size: 2;
+}
+
+/* React Flow dark theme overrides */
+.react-flow__background {
+  background-color: #070b12;
+}
+.react-flow__node {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+}
+.react-flow__attribution {
+  display: none;
+}
+.react-flow__controls-button {
+  background: #131c2c;
+  border-bottom: 1px solid #1e2a3d;
+  fill: #b4c0d3;
+}
+.react-flow__controls-button:hover {
+  background: #1e2a3d;
+}
+.react-flow__minimap {
+  background: #0b111c;
+  border: 1px solid #1e2a3d;
+  border-radius: 8px;
+}
+
+.mermaid-host .edgeLabel,
+.mermaid-host .label {
+  color: #b4c0d3 !important;
+  background: #0b111c !important;
+}
